@@ -1,18 +1,14 @@
-import {
-  TASK_CATEGORIES,
-  type TaskCategory,
-  type TaskStatus,
-} from '../types/task'
+import type { TaskStatus } from '../types/task'
 
 export type StatusFilterValue = 'all' | TaskStatus
-export type CategoryFilterValue = 'all' | TaskCategory
+export type ListDensity = 'compact' | 'comfortable'
 
 interface TaskFilterBarProps {
   statusFilter: StatusFilterValue
-  categoryFilter: CategoryFilterValue
+  density: ListDensity
   visibleCount: number
   onStatusChange: (value: StatusFilterValue) => void
-  onCategoryChange: (value: CategoryFilterValue) => void
+  onDensityChange: (value: ListDensity) => void
 }
 
 const STATUS_TABS: ReadonlyArray<{ value: StatusFilterValue; label: string }> = [
@@ -24,10 +20,10 @@ const STATUS_TABS: ReadonlyArray<{ value: StatusFilterValue; label: string }> = 
 
 export function TaskFilterBar({
   statusFilter,
-  categoryFilter,
+  density,
   visibleCount,
   onStatusChange,
-  onCategoryChange,
+  onDensityChange,
 }: TaskFilterBarProps) {
   return (
     <div
@@ -63,22 +59,22 @@ export function TaskFilterBar({
       </div>
 
       <div className="flex items-center gap-3">
-        <select
-          value={categoryFilter}
-          onChange={(event) =>
-            onCategoryChange(event.target.value as CategoryFilterValue)
+        <button
+          type="button"
+          aria-pressed={density === 'compact'}
+          aria-label={`List density ${density}`}
+          data-testid="list-density-toggle"
+          onClick={() =>
+            onDensityChange(density === 'compact' ? 'comfortable' : 'compact')
           }
-          aria-label="Filter tasks by category"
-          data-testid="filter-category-select"
-          className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-blue-600 focus:outline-none"
+          className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+            density === 'compact'
+              ? 'bg-slate-900 text-white'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }`}
         >
-          <option value="all">All Categories</option>
-          {TASK_CATEGORIES.map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-          ))}
-        </select>
+          {density === 'compact' ? 'Compact' : 'Comfortable'}
+        </button>
 
         <span
           className="text-xs font-medium text-slate-500"

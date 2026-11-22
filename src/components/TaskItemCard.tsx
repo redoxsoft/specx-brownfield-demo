@@ -11,6 +11,7 @@ import {
 
 interface TaskItemCardProps {
   task: Task
+  compact: boolean
   onStatusChange: (id: string, status: TaskStatus) => Promise<void>
 }
 
@@ -33,7 +34,11 @@ const STATUS_SELECT_STYLES: Record<TaskStatus, string> = {
   done: 'border-emerald-200 bg-emerald-50 text-emerald-700',
 }
 
-export function TaskItemCard({ task, onStatusChange }: TaskItemCardProps) {
+export function TaskItemCard({
+  task,
+  compact,
+  onStatusChange,
+}: TaskItemCardProps) {
   const [updating, setUpdating] = useState(false)
   const isDone = task.status === 'done'
   const avatar = getMemberAvatar(task.assignee)
@@ -51,8 +56,8 @@ export function TaskItemCard({ task, onStatusChange }: TaskItemCardProps) {
   return (
     <li
       data-testid="task-item-card"
-      className={`rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-slate-300 ${
-        isDone ? 'bg-slate-50/70' : ''
+      className={`px-4 py-3.5 transition ${
+        isDone ? 'bg-slate-50' : 'bg-white hover:bg-slate-50'
       }`}
     >
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
@@ -86,7 +91,7 @@ export function TaskItemCard({ task, onStatusChange }: TaskItemCardProps) {
             {task.title}
           </h3>
 
-          {task.description && (
+          {!compact && task.description && (
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
               {task.description}
             </p>

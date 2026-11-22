@@ -5,12 +5,14 @@ import { TaskItemCard } from './TaskItemCard'
 interface TaskListSectionProps {
   tasks: Task[]
   loading: boolean
+  compact: boolean
   onStatusChange: (id: string, status: TaskStatus) => Promise<void>
 }
 
 export function TaskListSection({
   tasks,
   loading,
+  compact,
   onStatusChange,
 }: TaskListSectionProps) {
   if (loading) {
@@ -37,18 +39,22 @@ export function TaskListSection({
           No matching tasks
         </h3>
         <p className="mt-1 text-xs text-slate-500">
-          Adjust your filters or add a new task above.
+          Adjust your filters or add a new task.
         </p>
       </div>
     )
   }
 
   return (
-    <ul data-testid="task-list" className="space-y-3">
+    <ul
+      data-testid="task-list"
+      className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
+    >
       {tasks.map((task) => (
         <TaskItemCard
           key={task.id}
           task={task}
+          compact={compact}
           onStatusChange={onStatusChange}
         />
       ))}

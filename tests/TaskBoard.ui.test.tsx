@@ -90,6 +90,9 @@ describe('PulseBoard Dashboard UI', () => {
 
     await screen.findByText('Migrate webhook signature verification')
 
+    await user.click(screen.getByTestId('open-add-task-button'))
+    expect(screen.getByRole('dialog', { name: 'New Task' })).toBeInTheDocument()
+
     await user.type(
       screen.getByTestId('task-title-input'),
       'Configure S3 backup lifecycle policy',
@@ -101,6 +104,7 @@ describe('PulseBoard Dashboard UI', () => {
     expect(
       await screen.findByText('Configure S3 backup lifecycle policy'),
     ).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'New Task' })).not.toBeInTheDocument()
 
     await user.click(screen.getByTestId('filter-status-done'))
     expect(screen.getByText('Migrate webhook signature verification')).toBeInTheDocument()
