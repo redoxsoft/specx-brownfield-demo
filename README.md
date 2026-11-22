@@ -13,6 +13,7 @@ npm run dev
 
 - **Dashboard UI (Vite + React 19):** `http://localhost:5188`
 - **REST API (Express 5 + SQLite):** `http://localhost:3188/api/tasks`
+- **API Reference:** [`docs/API.md`](docs/API.md)
 - **SQLite Database:** Auto-created & seeded at `data/pulseboard.db` on first start (gitignored)
 
 ## Verify Tests & Build
@@ -26,7 +27,7 @@ npm run build
 
 ```bash
 npm run reset:demo
-# (runs: git reset --hard v1.0.0 && git clean -fd && rm -f data/*.db*)
+# (runs: git reset --hard origin/main && git clean -fd && rm -f data/*.db*)
 ```
 
 ## Architecture (Aligned with `Team Engineering Standards`)

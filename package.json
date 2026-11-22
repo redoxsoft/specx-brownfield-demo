@@ -14,7 +14,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "reset:demo": "git reset --hard v1.0.0 && git clean -fd && rm -f data/*.db*"
+    "reset:demo": "git reset --hard origin/main && git clean -fd && rm -f data/*.db*"
   },
   "dependencies": {
     "express": "^5.1.0",
