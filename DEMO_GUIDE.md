@@ -1,165 +1,174 @@
-# SpecX + WorkX Brownfield Development Demo Guide
+# SpecX Brownfield Demo Guide
 
-This runbook walks through a **5–7 minute live demo** showing how teams ship features in an existing ("brownfield") codebase predictably using:
+A **7-minute** demo of how SpecX makes AI work on an existing codebase **consistent, reliable, and governed**:
 
-- **SpecX** — structured Feature Specs, `Team Engineering Standards` (`STD-*`), and living `PulseBoard Release Notes`
-- **WorkX** — multi-step pipelines with clear run logs and instant workflow customization
-- **Spec DB** — one-click `Brownfield Demo` starter collection
+- **Structured authoring:** a template decides what a feature spec must contain. The AI asks only about the gaps, and can't skip a required section.
+- **Pipeline-based automation:** a pipeline turns the spec into working code. It follows the team's process step by step, and the team's rules (the **Engineering Playbook**) rule by rule.
 
-**Repository:** [https://github.com/redoxsoft/specx-brownfield-demo](https://github.com/redoxsoft/specx-brownfield-demo)
+By the end, the audience has seen two kinds of proof:
+
+1. **The steps were followed.** The run in SpecX shows every step and what it produced.
+2. **The rules were followed.** One step records a pass/fail check per Playbook rule, with evidence. You confirm two of them live.
+
+**Repository:** [github.com/redoxsoft/specx-brownfield-demo](https://github.com/redoxsoft/specx-brownfield-demo)
 
 ---
 
-## SpecX Workspace Folder Hierarchy
+## What's in the Brownfield Demo pack
 
-Imported reusable assets stay untouched in `Brownfield Demo/`, while runtime artifacts for this repo are automatically organized under a top-level **`PulseBoard/`** folder:
+| Item | Kind | What it is |
+| --- | --- | --- |
+| **Feature Spec** | Template | A lightweight PRD: Overview, User Stories with numbered Given/When/Then acceptance criteria, and Open Questions. Required and optional sections. |
+| **Engineering Playbook** | Spec | 10 short rules in 4 sections: **1. API**, **2. Backend**, **3. Frontend**, **4. Testing**. Each rule has a Rule, a Why, and a Check. |
+| **Write Feature Spec** | Pipeline, 3 steps | Map the Gaps → Ask About the Gaps → Write and Check the Spec |
+| **Build Feature** | Pipeline, 5 steps | Plan → Write Failing Tests → Build → Check Against the Playbook → Update Release Notes |
+
+The template's structure:
 
 ```text
-SpecX Workspace Root/
-├── Brownfield Demo/                        # Imported reusable pack (never mutated)
-│   ├── Brownfield Feature Spec Template
-│   └── Team Engineering Standards
-└── PulseBoard/                             # Created automatically during the demo
-    ├── Feature Specs/
-    │   └── <Feature Name> - Feature Spec
-    └── Release Notes/
-        └── PulseBoard Release Notes
+Overview                         required
+├─ Summary                       required
+├─ Problem                       required
+└─ Out of Scope                  optional
+User Stories                     required
+└─ Story: {name}                 required, 1–5 stories
+   ├─ Acceptance Criteria        required (AC-1.1, AC-1.2, … in Given/When/Then)
+   ├─ UI Notes                   optional
+   └─ Edge Cases                 optional
+Open Questions                   required ("None" when everything is decided)
 ```
+
+The Playbook at a glance:
+
+| Section | Rules |
+| --- | --- |
+| 1. API | **API-1** Nouns in URLs, not verbs · **API-2** Status codes and response shape · **API-3** Document every API change in `docs/API.md` |
+| 2. Backend | **BE-1** Controller → Service → Repository · **BE-2** Never hard-delete user data |
+| 3. Frontend | **FE-1** All HTTP through the API client · **FE-2** Confirm destructive actions with `ConfirmDialog` · **FE-3** Label and tag every control |
+| 4. Testing | **TEST-1** One test per acceptance criterion, named with its AC ID · **TEST-2** Test both layers |
+
+The baseline code already shows API-1/2, BE-1, FE-1, and FE-3, so following them is about **consistency**. **API-3, BE-2, FE-2, and TEST-1 aren't visible anywhere in the code.** The agent can only learn them from the Playbook, which makes them the strongest proof.
+
+Process tasks the pipeline does without being asked: it updates **`docs/API.md`** (rule API-3) and the **Release Notes** spec in SpecX (Step 5).
 
 ---
 
-## 1. One-Time Setup
+## 1. One-time setup
 
-### A. Clone & Start PulseBoard Locally
+1. Clone and check the app:
 
-```bash
-git clone https://github.com/redoxsoft/specx-brownfield-demo.git
-cd specx-brownfield-demo
-npm install
-npm test
-npm run dev
-```
+   ```bash
+   git clone https://github.com/redoxsoft/specx-brownfield-demo.git
+   ```
 
-Open **`http://localhost:5188`** to verify **PulseBoard by Acme Cloud**:
-- Branded header (live search, team avatars, `+ Add Task` drawer trigger)
-- 4 KPI summary cards (`Total Tasks`, `In Progress`, `Completed %`, `High Priority Open`)
-- Status filter tabs + compact/comfortable density toggle + 6 SQLite-seeded tasks (`PLS-101`–`PLS-106`)
-- Category Breakdown & Team Workload sidebar widgets + live `REST API · SQLite (1.0.0)` footer
-- Baseline REST API documentation in **`docs/API.md`**
+   ```bash
+   cd specx-brownfield-demo && npm install && npm test
+   ```
 
-### B. Import the `Brownfield Demo` Collection into Your Workspace
+   ```bash
+   npm run dev
+   ```
 
-1. **In SpecX (`Explore -> Brownfield Demo`):** Click **Import All (2)** to import:
-   - `Brownfield Feature Spec Template` *(Template)*
-   - `Team Engineering Standards` *(Spec — rules `STD-REST` through `STD-TESTING`)*
-2. **In WorkX (`Explore -> Brownfield Demo`):** Click **Import All (2)** to import:
-   - `Create Feature Spec` *(2-step pipeline)*
-   - `Implement Feature & Update Release` *(4-step pipeline)*
-3. Open your coding agent in `specx-brownfield-demo` connected to Redoxsoft MCP (`Settings -> Agent Connections`) and Slack MCP.
+   Open `http://localhost:5188`. You should see **PulseBoard** with 6 seeded tasks (`PLS-101`–`PLS-106`). Note that there's no way to delete a task yet.
+2. In SpecX, go to **Explore → Brownfield Demo** and import all 4 items.
+3. Open your coding agent in `specx-brownfield-demo`, connected to SpecX (`/specx setup` once).
 
 ---
 
-## 2. Ready-to-Use One-Line Demo Prompts
+## 2. Demo prompts
 
-Pick **any one** of these one-line feature requests during Act 1. Each naturally triggers a **RESTful API addition/change** so `STD-REST` and `STD-API-DOCS` (`docs/API.md` auto-update) shine without you mentioning REST or docs in your prompt:
-
-### Option A — Delete & Clear Completed Tasks *(Great fastest demo)*
-```text
-Run my feature idea through Create Feature Spec:
-Let users delete individual tasks and clear all completed tasks in one click.
-```
-- **What to watch for:** Instead of inventing RPC verb URLs like `POST /api/tasks/clear-completed`, the agent follows `STD-REST` (`DELETE /api/tasks/:id` + `DELETE /api/tasks?status=done` returning `204 No Content`) and automatically documents both in **`docs/API.md`** (`STD-API-DOCS`).
-
-### Option B — Task Comments Thread *(Great sub-resource REST demo)*
-```text
-Run my feature idea through Create Feature Spec:
-Allow team members to post comments on a task and view its comment thread on the card.
-```
-- **What to watch for:** Models a clean REST sub-resource (`GET /api/tasks/:id/comments` -> `200` and `POST /api/tasks/:id/comments` -> `201` + `Location` header) and documents both in **`docs/API.md`**.
-
-### Option C — Star / Pin Important Tasks *(Great partial-update REST demo)*
-```text
-Run my feature idea through Create Feature Spec:
-Let users star important tasks so pinned tasks stay at the top of the board.
-```
-- **What to watch for:** Avoids RPC `/api/tasks/:id/star` and instead extends `PATCH /api/tasks/:id` (`{ "starred": boolean }`) + `GET /api/tasks` ordering, updating **`docs/API.md`** accordingly.
+| | Feature | Rules it exercises | Use it for |
+| --- | --- | --- | --- |
+| **A (recommended)** | *Let users delete a task and clear all completed tasks.* | All 10, including BE-2 (soft delete) and FE-2 (confirm dialog) | The core demo |
+| B | *Let team members comment on a task and see the comments on the card.* | API-2 (`201` + `Location`), BE-1 (a new controller, service, and repository), API-3, TEST-1 | Extra time: showing the architecture |
+| C | *Let users star tasks so starred tasks stay at the top.* | API-1 (`PATCH`, not `/star`), API-3, FE-3, TEST-1 | A quick backup |
 
 ---
 
-## 3. Live Demo Script (5–6 Minutes)
+## 3. Demo script (about 7 minutes)
 
-### Opening: Tour the Brownfield Baseline (45 seconds)
+### Opening (45 seconds)
 
-1. Show **PulseBoard** at `http://localhost:5188` and briefly open **`docs/API.md`** in the IDE to show the existing REST endpoints.
-2. Switch to **SpecX** (`Brownfield Demo/Team Engineering Standards`) and highlight:
-   - `STD-REST` (noun URLs only, proper `201`/`204` status codes — no verb paths)
-   - `STD-API-DOCS` (*"Whenever any API changes, update `docs/API.md` in the repository"*)
-   - `STD-FRONTEND-ARCH` & `STD-FRONTEND-UX` (`TaskApiClient`, modular components, `aria-label` + `data-testid`, `ErrorBanner`)
+1. Show PulseBoard: "an existing app, an existing codebase."
+2. Open **Engineering Playbook** in SpecX. Point at the four sections and one rule's **Rule / Why / Check**. Then: "BE-2, FE-2, and TEST-1 aren't in the code anywhere. If the AI follows them, it's because it read this."
 
----
+### Act 1: Structured authoring (2 minutes)
 
-### Act 1: Guided Feature Spec Creation (1.5 minutes)
-
-1. Show the **`Create Feature Spec`** pipeline in WorkX (2 readable steps).
-2. Paste your chosen **One-Line Demo Prompt** (e.g., Option A) into the agent.
-3. **Step 1 (`Inspect App & Ask Clarifying Questions`):** The agent inspects `server/` and `src/` and asks 2–3 focused questions. Reply in one sentence.
-4. **Step 2 (`Create Feature Spec in SpecX`):** Open **`PulseBoard/Feature Specs/<Feature Name> - Feature Spec`** in SpecX and show its clean 3-part outline (`Feature Overview`, `Clarified Decisions`, `Requirement: ...`).
-
----
-
-### Act 2: Standards-Driven Implementation & Proof (2.5 minutes)
-
-1. Show **`Implement Feature & Update Release`** in WorkX (4 steps — point out that Step 3 is titled *Implement Code & Enforce Standards*, with no mention of `docs/API.md` in the user prompt!).
+1. Open the **Feature Spec** template and show the required and optional sections and the `Story: {name}` pattern.
 2. Run:
 
-```text
-Run Implement Feature & Update Release for "<Feature Name> - Feature Spec"
-```
+   ```text
+   Run Write Feature Spec for: Let users delete a task and clear all completed tasks.
+   ```
 
-3. **Walk through the 3 proof points once complete:**
-   - **Proof 1 — WorkX Run Logs:**
-     - Click **Step 1** log -> show the **Standards Plan** (`STD-REST`, `STD-API-DOCS`, `STD-FRONTEND-ARCH`, `STD-FRONTEND-UX`, `STD-TESTING`).
-     - Click **Step 3** log -> show the **Standards Verification Scorecard** with exact files, status codes, `docs/API.md` update, and test counts.
-   - **Proof 2 — Working Dashboard (`http://localhost:5188`) & Repo Diff (`docs/API.md`):**
-     - Try the new feature live on PulseBoard (backed by SQLite — survives server reloads!).
-     - Show `git status` / `docs/API.md` diff: *"Notice our one-line prompt never mentioned documentation, yet `docs/API.md` was updated alongside the REST route because of `STD-API-DOCS` in SpecX!"*
-   - **Proof 3 — Living Release Hub in SpecX (`PulseBoard/Release Notes/PulseBoard Release Notes`):**
-     - Open **`PulseBoard/Release Notes/PulseBoard Release Notes`** in SpecX -> created automatically at workspace root under `PulseBoard/` with `v1.1.0 - <Feature Name>`, `What Shipped`, `Standards Verified`, and passing test counts!
+3. **Step 1 · Map the Gaps.** The run log shows a table with each template section marked Known, Assumed, or Missing. "The template decides what we need to know."
+4. **Step 2 · Ask About the Gaps.** At most 5 questions, each tagged with the section it fills, each with a recommended option. Reply: `defaults, but clearing completed tasks should ask first`.
+5. **Step 3 · Write and Check the Spec.** Open `PulseBoard/Feature Specs/<Feature Name> - Feature Spec`. Show:
+   - every required section is filled, and optional ones appear only where you said yes;
+   - the acceptance criteria are numbered `AC-1.1`, `AC-1.2`, …;
+   - the step's pass/fail ready checks in the run.
+6. *(If time allows)* In the spec, try to delete a story's **Acceptance Criteria** section. SpecX refuses, because the template requires it. "The structure isn't a suggestion."
+
+### Act 2: Pipeline-based automation (3 minutes)
+
+1. Open **Build Feature** and show 5 short steps. Point out that **Build** says "follow Playbook sections 1–3" and doesn't repeat the rules.
+2. Run:
+
+   ```text
+   Run Build Feature for "<Feature Name> - Feature Spec"
+   ```
+
+3. While it runs, open the run in SpecX and watch the steps complete.
+4. **Proof 1: the steps were followed.** In the run tree:
+   - **Plan:** a table mapping AC → change → files → Playbook rules.
+   - **Write Failing Tests:** test names start with `AC-1.1`, …, and `npm test` fails, as expected.
+   - **Build:** the same tests now pass.
+5. **Proof 2: the rules were followed.** Open **Check Against the Playbook**: one check per rule (`API-1` … `TEST-2`) with evidence. Confirm two live:
+
+   ```bash
+   git diff --stat
+   ```
+
+   `docs/API.md` changed, though nobody asked for it (API-3). Then click delete on a task in the UI: the confirm dialog appears (FE-2), and the task disappears but is only soft-deleted (BE-2).
+6. **Release Notes.** Open `PulseBoard/Release Notes/PulseBoard Release Notes` in SpecX: `v1.1.0 · <Feature Name>` with what shipped, API changes, the Playbook result, and test counts.
+
+### Close (30 seconds)
+
+"Same template, same questions. Same pipeline, same steps. Same Playbook, same checks. Every feature, every developer, every agent."
 
 ---
 
-### Act 3: Live Pipeline Customization — Add Slack Summary Step (1 minute)
+## 4. If you have more time
 
-1. Say: *"Now suppose engineering leadership wants a Slack summary posted automatically whenever a feature ships. We just add one plain-English step to the pipeline."*
-2. In WorkX, edit **`Implement Feature & Update Release`** and append **Step 5**:
-   - **Step Name:** `Send Implementation Summary on Slack`
-   - **Instructions (copy-paste):**
+Use each of these on its own.
 
-```markdown
-**Goal:** Post a concise implementation summary to Slack once release notes are updated.
+- **Architecture tour (BE-1), about 1 minute.** Use prompt B, or open the diff from A. Show a new method in each layer, from `repositories/` to `services/` to `controllers/`, and that the controller imports only the service. The `BE-1` check in the run says the same.
+- **Template guardrails, about 1 minute.** Ask the agent: *"Add a Technical Design section to the feature spec."* SpecX refuses, because the template doesn't allow extra top-level sections.
+- **Readiness gate, about 1 minute.** Add an item under **Open Questions** in the spec, then run Build Feature. Step 1 stops and lists the open question.
+- **Change the process once, about 1 minute.** Edit **Build Feature** and add a 6th step, then run again to show all 6 steps in the run:
 
-**Instructions:**
-Send a short message to `#engineering-releases` on Slack including:
-- **Feature Shipped:** Title of the Feature Spec implemented
-- **REST & UI Highlights:** Endpoints (`docs/API.md`) and dashboard components added or updated
-- **Verification:** Passing `npm test` count and confirmation that `PulseBoard Release Notes` in SpecX was updated
-```
+  ```markdown
+  **Goal:** Post a short summary of the release to Slack.
 
-3. Save (and optionally trigger on a follow-up prompt or step run to show all 5 steps in the run log + the Slack message!).
+  **Do:** Send a message to `#engineering-releases` with the feature name, the endpoints changed, the Playbook result, and the test count.
+
+  **Done when:** the message is posted.
+
+  **Record:** the message text.
+  ```
+
+  Or add a rule to the Playbook instead. The pipeline picks it up on the next run with no pipeline change.
 
 ---
 
-## 4. Resetting for Fresh Demo Runs (15 seconds)
+## 5. Reset between runs
 
-### 1. Reset Codebase, `docs/API.md`, & SQLite Database
+1. Reset the code and the database:
 
-```bash
-cd specx-brownfield-demo
-npm run reset:demo
-# (runs: git reset --hard origin/main && git clean -fd && rm -f data/*.db*)
-```
+   ```bash
+   npm run reset:demo
+   ```
 
-### 2. Reset SpecX & WorkX Workspace
-
-1. **SpecX:** Delete the top-level **`PulseBoard`** folder (`Brownfield Demo/` stays completely intact!).
-2. **WorkX:** Remove Step 5 (`Send Implementation Summary on Slack`) from `Implement Feature & Update Release`.
+   This runs `git reset --hard origin/main && git clean -fd && rm -f data/*.db*`.
+2. In SpecX, delete the `PulseBoard` folder. The imported `Brownfield Demo` items stay.
+3. If you added a step to **Build Feature**, remove it.

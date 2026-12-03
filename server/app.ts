@@ -1,8 +1,9 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express'
+import { createTaskController } from './controllers/taskController.js'
 import { openDatabase } from './db/database.js'
-import { DomainValidationError } from './domain/Task.js'
+import { DomainValidationError, NotFoundError } from './domain/errors.js'
 import { TaskRepository } from './repositories/TaskRepository.js'
-import { createTaskRouter } from './routes/taskRoutes.js'
+import { TaskService } from './services/TaskService.js'
 
 export function createApp(
   repository: TaskRepository = new TaskRepository(openDatabase(':memory:')),
@@ -21,11 +22,18 @@ export function createApp(
     })
   })
 
-  app.use('/api/tasks', createTaskRouter(repository))
+  // Controller -> Service -> Repository
+  app.use('/api/tasks', createTaskController(new TaskService(repository)))
 
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (error instanceof DomainValidationError) {
       res.status(400).json({
+        error: { code: error.code, message: error.message },
+      })
+      return
+    }
+    if (error instanceof NotFoundError) {
+      res.status(404).json({
         error: { code: error.code, message: error.message },
       })
       return

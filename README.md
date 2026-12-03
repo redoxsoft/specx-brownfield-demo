@@ -30,22 +30,26 @@ npm run reset:demo
 # (runs: git reset --hard origin/main && git clean -fd && rm -f data/*.db*)
 ```
 
-## Architecture (Aligned with `Team Engineering Standards`)
+## Architecture
+
+The team's rules live in the **Engineering Playbook** spec in SpecX. The backend uses three layers, and each layer only calls the one below it: **Controller → Service → Repository**.
 
 ```text
 server/
-  domain/Task.ts                # Domain types & input validators (STD-BACKEND-LAYER)
-  db/database.ts                # node:sqlite DatabaseSync + 6 seeded tasks
-  repositories/TaskRepository.ts# SQLite queries encapsulated in repository (STD-BACKEND-LAYER)
-  routes/taskRoutes.ts          # RESTful /api/tasks routes (STD-REST, STD-ENVELOPE)
-  app.ts                        # Express app + /api/health + error middleware
-  index.ts                      # Server entry point (:3001)
+  controllers/taskController.ts  # HTTP only: parse request, call service, send response
+  services/TaskService.ts        # Business logic: validation and rules
+  repositories/TaskRepository.ts # SQL only (node:sqlite)
+  domain/Task.ts                 # Types and input validators
+  domain/errors.ts               # DomainValidationError (400), NotFoundError (404)
+  db/database.ts                 # SQLite schema + 6 seeded tasks
+  app.ts                         # Wires the layers, /api/health, error handler
+  index.ts                       # Server entry point (:3188)
 src/
-  types/task.ts                 # Shared Task, envelope, & team metadata types
-  api/taskApi.ts                # Typed TaskApiClient (STD-FRONTEND-ARCH)
-  components/                   # Modular UI components with aria-label & data-testid (STD-FRONTEND-UX)
-  App.tsx                       # Dashboard layout (Header, KPIs, Board, Sidebar, Footer)
+  api/taskApi.ts                 # Typed TaskApiClient: all HTTP goes through it
+  components/                    # Small, focused UI components
+  types/task.ts                  # Shared Task types
+  App.tsx                        # Dashboard layout
 tests/
-  tasks.api.test.ts             # Supertest + :memory: SQLite REST API tests (STD-TESTING)
-  TaskBoard.ui.test.tsx         # React Testing Library UI tests (STD-TESTING)
+  tasks.api.test.ts              # Supertest API tests on an in-memory SQLite database
+  TaskBoard.ui.test.tsx          # React Testing Library UI tests
 ```

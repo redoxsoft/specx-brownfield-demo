@@ -4,8 +4,8 @@ Base path: `/api`
 
 ## Conventions
 
-- **Resource-oriented URLs (`STD-REST`):** Endpoints use plural resource nouns (`/api/tasks`, `/api/tasks/:id`). Collection filtering uses query parameters rather than RPC action verbs in URLs.
-- **Success envelope (`200 OK`, `201 Created`):** `{ "data": <payload> }` (`STD-ENVELOPE`).
+- **Resource-oriented URLs:** Endpoints use plural resource nouns (`/api/tasks`, `/api/tasks/:id`). Collection filtering uses query parameters rather than RPC action verbs in URLs.
+- **Success envelope (`200 OK`, `201 Created`):** `{ "data": <payload> }`.
 - **Location header (`201 Created`):** Newly created resources return `Location: /api/<resource>/:id`.
 - **Empty success (`204 No Content`):** Resource deletions return an empty body.
 - **Error envelope (`400 Bad Request`, `404 Not Found`):**

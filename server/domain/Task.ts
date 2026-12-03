@@ -1,3 +1,5 @@
+import { DomainValidationError } from './errors.js'
+
 export const TASK_STATUSES = ['todo', 'in_progress', 'done'] as const
 export type TaskStatus = (typeof TASK_STATUSES)[number]
 
@@ -51,15 +53,6 @@ export interface UpdateTaskPatch {
   assignee?: string
 }
 
-export class DomainValidationError extends Error {
-  constructor(
-    public readonly code: string,
-    message: string,
-  ) {
-    super(message)
-    this.name = 'DomainValidationError'
-  }
-}
 
 function parseEnum<T extends string>(
   value: unknown,
