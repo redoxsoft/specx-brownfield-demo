@@ -19,6 +19,7 @@ By the end, the audience has seen two kinds of proof:
 | Item | Kind | What it is |
 | --- | --- | --- |
 | **Feature Spec** | Template | A lightweight PRD: Overview, User Stories with numbered Given/When/Then acceptance criteria, and Open Questions. Required and optional sections. |
+| **Release Notes** | Template | Releases, newest first. Each release has What Shipped, API Changes (optional), and Checks. |
 | **Engineering Playbook** | Spec | 10 short rules in 4 sections: **1. API**, **2. Backend**, **3. Frontend**, **4. Testing**. Each rule has a Rule, a Why, and a Check. |
 | **Write Feature Spec** | Pipeline, 3 steps | Map the Gaps → Ask About the Gaps → Write and Check the Spec |
 | **Build Feature** | Pipeline, 5 steps | Plan → Write Failing Tests → Build → Check Against the Playbook → Update Release Notes |
@@ -49,7 +50,7 @@ The Playbook at a glance:
 
 The baseline code already shows API-1/2, BE-1, FE-1, and FE-3, so following them is about **consistency**. **API-3, BE-2, FE-2, and TEST-1 aren't visible anywhere in the code.** The agent can only learn them from the Playbook, which makes them the strongest proof.
 
-Process tasks the pipeline does without being asked: it updates **`docs/API.md`** (rule API-3) and the **Release Notes** spec in SpecX (Step 5).
+Process tasks the pipeline does without being asked: it updates **`docs/API.md`** (rule API-3) and the product's **Release Notes** in SpecX, written from the Release Notes template (Step 5).
 
 ---
 
@@ -70,7 +71,7 @@ Process tasks the pipeline does without being asked: it updates **`docs/API.md`*
    ```
 
    Open `http://localhost:5188`. You should see **PulseBoard** with 6 seeded tasks (`PLS-101`–`PLS-106`). Note that there's no way to delete a task yet.
-2. In SpecX, go to **Explore → Brownfield Demo** and import all 4 items.
+2. In SpecX, go to **Explore → Brownfield Demo** and import all 5 items.
 3. Open your coding agent in `specx-brownfield-demo`, connected to SpecX (`/specx setup` once).
 
 ---
@@ -129,8 +130,8 @@ Process tasks the pipeline does without being asked: it updates **`docs/API.md`*
    git diff --stat
    ```
 
-   `docs/API.md` changed, though nobody asked for it (API-3). Then click delete on a task in the UI: the confirm dialog appears (FE-2), and the task disappears but is only soft-deleted (BE-2).
-6. **Release Notes.** Open `PulseBoard/Release Notes/PulseBoard Release Notes` in SpecX: `v1.1.0 · <Feature Name>` with what shipped, API changes, the Playbook result, and test counts.
+   `docs/API.md` changed, though nobody asked for it (API-3). If any check failed first and was then fixed, point it out: "the process caught what the AI missed." In rehearsal, Build skipped `docs/API.md` and the Check step caught it. Then click delete on a task in the UI: the confirm dialog appears (FE-2), and the task disappears but is only soft-deleted (BE-2).
+6. **Release Notes.** Open `PulseBoard/Release Notes/PulseBoard Release Notes` in SpecX: `Release v1.1.0: <Feature Name>`, with What Shipped, API Changes, and Checks (the Playbook result and test count), in the shape the Release Notes template sets.
 
 ### Close (30 seconds)
 
